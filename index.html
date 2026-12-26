@@ -117,8 +117,8 @@ body.ingame #market{opacity:0}
 .petcard{display:flex;align-items:center;gap:12px;padding:12px 16px;text-align:left;width:100%}
 .petcard .pt{flex:1;display:flex;flex-direction:column;gap:2px}
 .petcard .pt b{font-size:17px;font-weight:900}
-.hpets{display:flex;gap:2px;height:52px;align-items:flex-end}
-.hpets .hp{width:48px;height:48px}
+.hpets{display:flex;gap:4px;height:52px;align-items:flex-end}
+.hpets .hp{display:flex;align-items:flex-end}
 .hpets .none{font-size:34px;color:rgba(255,255,255,.3)}
 
 .resume{display:flex;align-items:center;gap:14px;padding:15px 16px;text-align:left;width:100%;border-color:color-mix(in srgb,var(--rc1) 70%,transparent)}
@@ -179,17 +179,20 @@ body.ingame #market{opacity:0}
 #hearts i.dead{color:rgba(255,255,255,.2);filter:none;transform:scale(.8) rotate(25deg);opacity:.6}
 
 /* pets */
-#petrow{position:absolute;left:10px;right:10px;bottom:calc(100% - 9px);height:56px;z-index:4;pointer-events:none}
-.pet{position:absolute;left:0;bottom:0;width:54px;height:54px;pointer-events:auto;cursor:pointer;transition-property:transform;transition-timing-function:linear;will-change:transform}
+#petrow{position:absolute;left:10px;right:10px;bottom:calc(100% - 9px);height:76px;z-index:4;pointer-events:none}
+.pet{position:absolute;left:0;bottom:0;pointer-events:auto;cursor:pointer;transition-property:transform;transition-timing-function:linear;will-change:transform}
 .pjump,.pface,.pbody{width:100%;height:100%}
 .pjump{transform-origin:50% 100%}
-.pbody{transform-origin:50% 96%;animation:pbreathe 2.4s ease-in-out infinite}
+.pbody{transform-origin:50% 96%;display:flex;align-items:flex-end;justify-content:center}
+.spr{position:relative;overflow:hidden;flex:none}
+.spr img{position:absolute;left:0;top:0;width:400%;height:100%;max-width:none;image-rendering:pixelated;animation:sprIdle .9s steps(4) infinite;pointer-events:none}
+@keyframes sprIdle{to{transform:translateX(-100%)}}
 .pbody svg{width:100%;height:100%;overflow:visible}
-.pet.walk .pbody{animation:waddle .36s ease-in-out infinite alternate}
-#petrow.party .pbody{animation:party .32s ease-in-out infinite alternate}
+.pet.walk .pbody{animation:waddle .3s steps(2) infinite alternate}
+#petrow.party .pbody{animation:party .3s steps(2) infinite alternate}
 @keyframes pbreathe{50%{transform:scale(1.035,.965)}}
-@keyframes waddle{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-2px)}}
-@keyframes party{from{transform:translateY(0) rotate(-7deg)}to{transform:translateY(-7px) rotate(7deg)}}
+@keyframes waddle{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes party{from{transform:translateY(0)}to{transform:translateY(-7px)}}
 .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 .spark{transform-box:fill-box;transform-origin:center;animation:sparkspin .6s linear infinite}
@@ -200,7 +203,7 @@ body.ingame #market{opacity:0}
 .phint{position:absolute;left:0;right:0;bottom:16px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:800;color:rgba(255,255,255,.6);pointer-events:auto}
 .phint svg{font-size:18px;color:var(--gold)}
 
-.bwrap{flex:1;min-height:0;display:grid;place-items:center;position:relative;padding-top:48px}
+.bwrap{flex:1;min-height:0;display:grid;place-items:center;position:relative;padding-top:62px}
 #board{position:relative;width:340px;height:340px;border-color:color-mix(in srgb,var(--c1) 55%,transparent);box-shadow:0 14px 40px color-mix(in srgb,var(--c2) 22%,transparent),inset 0 0 30px rgba(200,230,255,.08)}
 .snowcap{position:absolute;left:12px;top:-8px;height:20px;width:calc(100% - 24px);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));z-index:2}
 .holly{position:absolute;left:-8px;top:-14px;font-size:34px;color:#22c47e;transform:rotate(-24deg);pointer-events:none;z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
@@ -303,8 +306,7 @@ body.ingame #market{opacity:0}
 .pc.act{background:color-mix(in srgb,var(--rc) 16%,rgba(255,255,255,.05));box-shadow:0 0 16px color-mix(in srgb,var(--rc) 40%,transparent)}
 .pc .rar{position:absolute;top:8px;left:8px;font-size:9px;font-weight:900;padding:2px 6px;border-radius:7px;background:var(--rc);color:rgba(0,0,0,.78)}
 .pc .with{position:absolute;top:8px;right:8px;font-size:14px;color:#5df0a8}
-.pprev{width:96px;height:96px;margin:-4px 0}
-.pprev .pbody{animation-duration:2s}
+.pprev{width:100%;height:96px;display:flex;align-items:flex-end;justify-content:center}
 .pc.locked .pprev{filter:brightness(.55) saturate(.6)}
 .pc b{font-size:16px;font-weight:900}
 .pc small{font-size:11.5px;line-height:1.3;color:rgba(255,255,255,.55);min-height:30px}
@@ -328,7 +330,6 @@ body.ingame #market{opacity:0}
 .twk{transform-box:fill-box;transform-origin:center;animation:twk 1.6s ease-in-out infinite}
 @keyframes twk{50%{transform:scale(.35);opacity:.3}}
 .pc.mythic{grid-column:1/-1;background:linear-gradient(120deg,rgba(255,143,216,.16),rgba(255,207,90,.12),rgba(93,200,255,.12));animation:myth 2.4s ease-in-out infinite}
-.pc.mythic .pprev{width:120px;height:120px}
 .pc.mythic small{min-height:0}
 .pc.mythic .rar{background:linear-gradient(90deg,#ff8fd8,#ffcf5a,#9ff0ff)}
 @keyframes myth{50%{box-shadow:0 0 26px rgba(255,143,216,.6)}}
@@ -651,9 +652,33 @@ const PETS = [...NEW_PETS,
      '<g transform="rotate(-10 79 50)"><rect x="73" y="42" width="12" height="12" rx="2.5" fill="#f2d27a"/><text x="79" y="51.5" font-size="9.5" font-weight="900" text-anchor="middle" fill="#7a5a14" font-family="Nunito,sans-serif">9</text></g>' +
      STAR4(16, 30, 5, '#ffd76a', 0) + STAR4(86, 26, 4, '#ff8fd8', .5) + STAR4(14, 60, 3.5, '#9ff0ff', 1) + STAR4(88, 80, 3.5, '#ffd76a', .8)},
 ];
+// Pixel sprites: originals remade as pixel art (pets/p-*.png), plus the monster sprite pack (pets/m*.png). Each sheet is 4 idle frames.
+const PIX = {pip:[40,44], mochi:[46,54], frost:[48,49], juniper:[50,54], flurry:[62,49], biscuit:[48,52], ginger:[49,42], hoot:[48,71], sparkler:[72,64], oreo:[62,52], miles:[56,60]};
+PETS.forEach(p => { p.src = `pets/p-${p.id}.png`; p.spr = PIX[p.id]; p.face = 1; });
+const MD = {m1:[48,39], m2:[65,63], m3:[95,85], m4:[41,47], m5:[63,52], m6:[53,60], m7:[47,46], m8:[73,61], m9:[96,93], m10:[63,44], m11:[45,54], m12:[48,35], m13:[69,54], m14:[95,80], m15:[31,44], m16:[64,55]};
+const MON = [
+  ['m1','Sprig','Leaf kitten','Common',150,'A tiny kitten with a leafy tuft.',['Mew!','Leafy luck!','Sprig!']],
+  ['m2','Thicket','Vine cat','Rare',450,'Sleek and sneaky, tail curled like a vine.',['Purrr...','Vine time!','Nice one!']],
+  ['m3','Verdant','Forest lion','Legendary',1500,'Its leafy mane rustles when you score.',['ROAR!','King of the grid!','Mighty move!']],
+  ['m4','Cappy','Capybara','Common',120,'Calm, chill, unbothered by mistakes.',['Chill...','No worries.','Nice and easy.']],
+  ['m5','Finchly','Songbird','Common',100,'Flutters about singing little tunes.',['Tweet!','La la la!','Chirp chirp!']],
+  ['m6','Glacia','Frost stag','Epic',900,'Crystal antlers that sparkle like frost.',['Frosty!','Brilliant!','Ice cold move!']],
+  ['m7','Kindle','Ember bunny','Common',150,'A tiny shell with a flickering tail flame.',['Fwoosh!','Hot streak!','Toasty!']],
+  ['m8','Kilnback','Fire armadillo','Rare',450,'Rolls up its hot shell when nervous.',['Sizzle!','On fire!','Hot hot hot!']],
+  ['m9','Magmaw','Lava titan','Legendary',1500,'A rumbling giant of molten rock.',['RUMBLE!','Unstoppable!','Eruption!']],
+  ['m10','Nova','Star tapir','Epic',700,'Its coat twinkles like the night sky.',['Twinkle!','Dreamy!','Stellar!']],
+  ['m11','Voltra','Thunder serpent','Epic',800,'Crackles with energy on every combo.',['Bzzzt!','Shocking!','Zap!']],
+  ['m12','Splish','Dolphin pup','Common',150,'A playful little splasher.',['Splash!','Wheee!','Squeak!']],
+  ['m13','Surfin','Dolphin','Rare',450,'Rides every combo like a wave.',['Surf\u2019s up!','Wave on!','Swish!']],
+  ['m14','Tidalord','Sea serpent','Legendary',1500,'Ruler of the deep blue.',['Tidal wave!','Majestic!','Splendid!']],
+  ['m15','Sproutle','Seedling','Common',100,'Just sprouted, full of hope.',['Grow!','Sprout!','Yay!']],
+  ['m16','Leafwing','Leaf beetle','Rare',400,'Buzzes about on leafy wings.',['Bzz bzz!','Leaf it to me!','Buzzin\u2019!']],
+].map(([id, name, kind, rar, price, blurb, lines]) => ({id, name, kind, rar, price, blurb, lines, src:`pets/${id}.png`, spr:MD[id], face:-1}));
+PETS.splice(PETS.findIndex(p => p.id === 'oreo'), 0, ...MON);
 const PM = Object.fromEntries(PETS.map(p => [p.id, p]));
 const RAR = {Common:'#9fd8ff', Rare:'#5df0a8', Epic:'#c58bff', Legendary:'#ffcf5a', Mythic:'#ff8fd8'};
-const petSvg = p => `<svg viewBox="0 0 100 100" aria-hidden="true">${p.svg}</svg>`;
+const petArt = (p, s = 1) => `<div class="spr" style="width:${Math.round(p.spr[0]*s)}px;height:${Math.round(p.spr[1]*s)}px"><img src="${p.src}" alt="" draggable="false" style="animation-delay:${(-Math.random()*.9).toFixed(2)}s"></div>`;
+const GAME_S = .8;
 const MAX_ACTIVE = 3;
 
 /* ---------- data ---------- */
@@ -924,7 +949,7 @@ function renderHome(){
   const owned = stats.pets.length;
   $('#petsum').textContent = owned ? `${owned} of ${PETS.length} adopted · ${stats.active.length} with you` : 'Adopt a winter friend to play beside you';
   $('#hpets').innerHTML = stats.active.length
-    ? stats.active.map(id => `<div class="hp"><div class="pbody">${petSvg(PM[id])}</div></div>`).join('')
+    ? stats.active.map(id => `<div class="hp">${petArt(PM[id], Math.min(.75, 50 / PM[id].spr[1]))}</div>`).join('')
     : `<div class="none">${ic('paw')}</div>`;
   desyncEyes($('#hpets'));
 
@@ -1025,7 +1050,7 @@ for (let i = 0; i < 81; i++) {
 let cs = 36;
 const boardEl = $('#board'), bwrap = $('#bwrap');
 const sizeBoard = () => {
-  const s = Math.floor(Math.min(bwrap.clientWidth, bwrap.clientHeight - 52));
+  const s = Math.floor(Math.min(bwrap.clientWidth, bwrap.clientHeight - 66));
   if (s <= 0) return;
   boardEl.style.width = boardEl.style.height = s + 'px';
   cs = (s - 14) / 9;
@@ -1156,9 +1181,11 @@ function mountPets(){
   ids.forEach((id, k) => {
     const el = document.createElement('div');
     el.className = 'pet';
-    el.innerHTML = `<div class="pjump"><div class="pface"><div class="pbody">${petSvg(PM[id])}</div></div></div><div class="bubble"></div>`;
+    const pd = PM[id], pw = Math.round(pd.spr[0] * GAME_S), ph = Math.round(pd.spr[1] * GAME_S);
+    el.style.width = pw + 'px'; el.style.height = ph + 'px';
+    el.innerHTML = `<div class="pjump"><div class="pface" style="transform:scaleX(${pd.face})"><div class="pbody">${petArt(pd, GAME_S)}</div></div></div><div class="bubble"></div>`;
     petRow.appendChild(el);
-    const p = {id, el, jump:el.firstChild, face:el.firstChild.firstChild, bubble:el.lastChild, x:W * (k + .5) / ids.length, dir:1, t:0};
+    const p = {id, el, jump:el.firstChild, face:el.firstChild.firstChild, bubble:el.lastChild, w:pw, x:Math.max(0, W * (k + .5) / ids.length - pw / 2 + 27), dir:1, t:0};
     el.style.transitionDuration = '0s';
     el.style.transform = `translateX(${p.x}px)`;
     el.addEventListener('click', () => { audio(); petHop(p, 22); petSay(p, pick(PM[id].lines)); sfx.chirp(); buzz(6); });
@@ -1171,13 +1198,13 @@ function mountPets(){
 const pick = a => a[Math.random() * a.length | 0];
 function wander(p){
   if (!p.el.isConnected) return;
-  const W = petRow.clientWidth - 54;
+  const W = petRow.clientWidth - p.w;
   if (W > 20 && !$('#game').classList.contains('off')) {
     let nx = Math.random() * W;
     for (const o of rowPets) if (o !== p && Math.abs(o.x - nx) < 30) nx = Math.max(0, Math.min(W, nx + (nx > o.x ? 34 : -34)));
     const dist = Math.abs(nx - p.x), dur = Math.max(.5, dist / 42);
     p.dir = nx > p.x ? 1 : -1;
-    p.face.style.transform = `scaleX(${p.dir})`;
+    p.face.style.transform = `scaleX(${p.dir * PM[p.id].face})`;
     p.el.style.transitionDuration = dur + 's';
     p.el.classList.add('walk');
     p.el.style.transform = `translateX(${nx}px)`;
@@ -1550,7 +1577,7 @@ function renderShopGrid(){
       : `<button class="pbtn buy ${poor ? 'poor' : ''} press">${ic('coin')} ${p.price.toLocaleString()}</button>`;
     return `<div class="pc ${own ? 'own' : 'locked'} ${act ? 'act' : ''} ${p.rar === 'Mythic' ? 'mythic' : ''}" data-id="${p.id}" style="--rc:${RAR[p.rar]}">
       <i class="rar">${p.rar}</i>${act ? `<i class="with">${ic('paw')}</i>` : ''}
-      <div class="pprev"><div class="pbody">${petSvg(p)}</div></div>
+      <div class="pprev">${petArt(p, Math.min(1, 96 / p.spr[1]))}</div>
       <b>${p.name}</b><small>${p.kind ? p.kind + ' · ' : ''}${p.blurb}</small>${btn}</div>`;
   }).join('');
   desyncEyes($('#pgrid'));

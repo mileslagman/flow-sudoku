@@ -1,6 +1,6 @@
 // Offline support for Flow Sudoku.
 // Bump VERSION whenever you publish a change so phones pick up the new files.
-const VERSION = 'flow-sudoku-v5';
+const VERSION = 'flow-sudoku-v6';
 const CORE = [
   './',
   './index.html',
