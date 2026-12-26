@@ -604,13 +604,131 @@ function carve(sol, target){
   }
   return [g, clues];
 }
+// Human-style sudoku grader: solves with techniques in order of difficulty and reports the hardest one needed.
+// Levels: 1 singles, 2 locked candidates, 3 pairs, 4 triples/X-wing, 5 XY-wing/swordfish, 6 stuck (needs guessing).
+function gradePuzzle(givens){
+  const UNITS = [];
+  for (let r = 0; r < 9; r++) UNITS.push([...Array(9).keys()].map(c => r*9 + c));
+  for (let c = 0; c < 9; c++) UNITS.push([...Array(9).keys()].map(r => r*9 + c));
+  for (let b = 0; b < 9; b++) { const r0 = (b/3|0)*3, c0 = (b%3)*3; UNITS.push([...Array(9).keys()].map(k => (r0 + (k/3|0))*9 + c0 + k%3)); }
+  const PEERS = [...Array(81).keys()].map(i => { const s = new Set(); for (const u of UNITS) if (u.includes(i)) u.forEach(j => j !== i && s.add(j)); return [...s]; });
+  const pc = m => { let n = 0; while (m) { m &= m - 1; n++; } return n; };
+  const bits = m => { const a = []; for (let d = 1; d <= 9; d++) if (m & (1 << d)) a.push(d); return a; };
+  const v = givens.slice(), cand = new Array(81).fill(0);
+  for (let i = 0; i < 81; i++) if (!v[i]) { let m = 0x3FE; for (const p of PEERS[i]) if (v[p]) m &= ~(1 << v[p]); cand[i] = m; }
+  const place = (i, d) => { v[i] = d; cand[i] = 0; for (const p of PEERS[i]) cand[p] &= ~(1 << d); };
+  const elim = (cells, mask) => { let ch = false; for (const i of cells) if (!v[i] && (cand[i] & mask)) { cand[i] &= ~mask; ch = true; } return ch; };
+  const counts = [0, 0, 0, 0, 0, 0, 0];
+
+  function singles(){
+    for (let i = 0; i < 81; i++) if (!v[i] && pc(cand[i]) === 1) { place(i, bits(cand[i])[0]); return true; }
+    for (const u of UNITS) for (let d = 1; d <= 9; d++) {
+      const where = u.filter(i => !v[i] && (cand[i] & (1 << d)));
+      if (where.length === 1) { place(where[0], d); return true; }
+    }
+    return false;
+  }
+  function locked(){
+    for (let b = 18; b < 27; b++) for (let d = 1; d <= 9; d++) {
+      const where = UNITS[b].filter(i => !v[i] && (cand[i] & (1 << d)));
+      if (where.length < 2) continue;
+      const rows = new Set(where.map(i => i/9|0)), cols = new Set(where.map(i => i%9));
+      if (rows.size === 1 && elim(UNITS[[...rows][0]].filter(i => !where.includes(i)), 1 << d)) return true;
+      if (cols.size === 1 && elim(UNITS[9 + [...cols][0]].filter(i => !where.includes(i)), 1 << d)) return true;
+    }
+    for (let l = 0; l < 18; l++) for (let d = 1; d <= 9; d++) {
+      const where = UNITS[l].filter(i => !v[i] && (cand[i] & (1 << d)));
+      if (where.length < 2) continue;
+      const boxes = new Set(where.map(i => ((i/27|0)*3 + ((i%9)/3|0))));
+      if (boxes.size === 1 && elim(UNITS[18 + [...boxes][0]].filter(i => !where.includes(i)), 1 << d)) return true;
+    }
+    return false;
+  }
+  function subsets(n){
+    for (const u of UNITS) {
+      const open = u.filter(i => !v[i]);
+      // naked subsets
+      const combos = (arr, k, start = 0, acc = []) => k === 0 ? [acc] : arr.slice(start).flatMap((x, j) => combos(arr, k - 1, start + j + 1, [...acc, x]));
+      for (const set of combos(open.filter(i => pc(cand[i]) <= n), n)) {
+        const m = set.reduce((a, i) => a | cand[i], 0);
+        if (pc(m) === n && elim(open.filter(i => !set.includes(i)), m)) return true;
+      }
+      // hidden subsets
+      const digits = [1,2,3,4,5,6,7,8,9].filter(d => { const c = open.filter(i => cand[i] & (1 << d)).length; return c >= 1 && c <= n; });
+      for (const ds of combos(digits, n)) {
+        const dm = ds.reduce((a, d) => a | (1 << d), 0);
+        const cells = open.filter(i => cand[i] & dm);
+        if (cells.length === n) { let ch = false; for (const i of cells) if (cand[i] & ~dm) { cand[i] &= dm; ch = true; } if (ch) return true; }
+      }
+    }
+    return false;
+  }
+  function fish(size){
+    for (const rowsFirst of [true, false]) for (let d = 1; d <= 9; d++) {
+      const lines = [];
+      for (let l = 0; l < 9; l++) {
+        const u = UNITS[rowsFirst ? l : 9 + l];
+        const pos = u.map((i, k) => (!v[i] && (cand[i] & (1 << d))) ? k : -1).filter(k => k >= 0);
+        if (pos.length >= 2 && pos.length <= size) lines.push([l, pos]);
+      }
+      const combos = (arr, k, start = 0, acc = []) => k === 0 ? [acc] : arr.slice(start).flatMap((x, j) => combos(arr, k - 1, start + j + 1, [...acc, x]));
+      for (const set of combos(lines, size)) {
+        const cover = new Set(set.flatMap(([, pos]) => pos));
+        if (cover.size !== size) continue;
+        const base = new Set(set.map(([l]) => l));
+        let ch = false;
+        for (const k of cover) {
+          const u = UNITS[rowsFirst ? 9 + k : k];
+          ch = elim(u.filter((i, idx) => !base.has(idx)), 1 << d) || ch;
+        }
+        if (ch) return true;
+      }
+    }
+    return false;
+  }
+  function xywing(){
+    const bi = [...Array(81).keys()].filter(i => !v[i] && pc(cand[i]) === 2);
+    for (const p of bi) {
+      const [x, y] = bits(cand[p]);
+      const wings = PEERS[p].filter(i => !v[i] && pc(cand[i]) === 2);
+      for (const a of wings) for (const b of wings) {
+        if (a >= b) continue;
+        const ca = cand[a], cb = cand[b];
+        for (const [s, t] of [[x, y], [y, x]]) {
+          // a = {s,z}, b = {t,z}
+          if (!(ca & (1 << s)) || (ca & (1 << t))) continue;
+          const z = bits(ca & ~(1 << s))[0];
+          if (cb !== ((1 << t) | (1 << z))) continue;
+          const targets = PEERS[a].filter(i => PEERS[b].includes(i) && i !== p);
+          if (elim(targets, 1 << z)) return true;
+        }
+      }
+    }
+    return false;
+  }
+  const steps = [[1, singles], [2, locked], [3, () => subsets(2)], [4, () => subsets(3) || fish(2)], [5, () => xywing() || fish(3)]];
+  let max = 1;
+  for (;;) {
+    if (v.every(x => x)) break;
+    let done = false;
+    for (const [lvl, fn] of steps) { if (fn()) { counts[lvl]++; if (lvl > max) max = lvl; done = true; break; } }
+    if (!done) { max = 6; break; }
+  }
+  // score: weighted effort, so two puzzles at the same max level can still be compared
+  const score = counts[1] + counts[2] * 6 + counts[3] * 14 + counts[4] * 30 + counts[5] * 60 + (max === 6 ? 400 : 0);
+  return {max, counts, score};
+}
+// Each level asks for a range of solving techniques (see gradePuzzle), not just a clue count,
+// so two puzzles of the same level feel alike. Keep the closest try if the time budget runs out.
+const BANDS = {easy:[1,1,40], medium:[1,2,32], hard:[2,3,26], expert:[3,4,23], master:[4,5,21]};
 function generate(d){
-  let best = null, bc = 99;
-  const tries = d.id === 'master' ? 5 : d.id === 'expert' ? 3 : 1;
-  for (let t = 0; t < tries; t++) {
-    const sol = makeSolution(), [g, c] = carve(sol, d.clues);
-    if (c < bc) { best = {givens:g, sol}; bc = c; }
-    if (c <= d.clues) break;
+  const [lo, hi, clues] = BANDS[d.id], t0 = Date.now();
+  let best = null, bd = 99;
+  while (Date.now() - t0 < 1500 || !best) {
+    const sol = makeSolution(), [g] = carve(sol, clues), {max} = gradePuzzle(g);
+    const off = max < lo ? lo - max : max > hi ? max - hi + .5 : 0;
+    if (off < bd) { bd = off; best = {givens:g, sol}; }
+    if (!off) break;
   }
   return best;
 }
