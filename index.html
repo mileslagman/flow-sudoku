@@ -333,18 +333,6 @@ small{font-size:12px;font-weight:800;color:rgba(255,255,255,.58)}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<filter id="ppaint" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
-<feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="5" result="w"/>
-<feDisplacementMap in="SourceGraphic" in2="w" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="d"/>
-<feTurbulence type="fractalNoise" baseFrequency=".32" numOctaves="2" seed="9" result="n"/>
-<feColorMatrix in="n" type="matrix" values="0 0 0 0 .04  0 0 0 0 .06  0 0 0 0 .12  0 0 0 .55 -.3" result="g"/>
-<feComposite in="g" in2="d" operator="in" result="gi"/>
-<feMerge><feMergeNode in="d"/><feMergeNode in="gi"/></feMerge>
-</filter>
-<linearGradient id="pshd" x1="0" y1="0" x2=".35" y2="1"><stop offset=".42" stop-color="#0b1a33" stop-opacity="0"/><stop offset="1" stop-color="#0b1a33" stop-opacity=".38"/></linearGradient>
-<radialGradient id="phl"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-</defs></svg>
 <div id="bg" aria-hidden="true">
   <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
   <div class="stars"></div>
@@ -466,167 +454,142 @@ const P = {
 };
 const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 
-/* ---------- pets: painterly storybook style (original designs) ---------- */
-const SW = 1.6;
-const Pa = (d, f, o, sh = true) => `<path d="${d}" fill="${f}"${o ? ` stroke="${o}" stroke-width="${SW}" stroke-linejoin="round"` : ''}/>` + (sh ? `<path d="${d}" fill="url(#pshd)"/>` : '');
-const El = (cx, cy, rx, ry, f, o, rot = 0, sh = true) => { const t = rot ? ` transform="rotate(${rot} ${cx} ${cy})"` : ''; return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}"${o ? ` stroke="${o}" stroke-width="${SW}"` : ''}${t}/>` + (sh ? `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#pshd)"${t}/>` : ''); };
-const Hl = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#phl)"/>`;
-const St = (d, c, w = 1.3, op = .6) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
-const SH = '<ellipse cx="50" cy="95" rx="25" ry="4" fill="#06101e" opacity=".3"/>';
-const EYE = (x, y, r, iris) => iris
-  ? `<circle cx="${x}" cy="${y}" r="${r}" fill="${iris}" stroke="#14182a" stroke-width="1"/><circle cx="${x}" cy="${y}" r="${r * .55}" fill="#14182a"/><circle cx="${x - r*.3}" cy="${y - r*.35}" r="${r * .25}" fill="#fff"/>`
-  : `<circle cx="${x}" cy="${y}" r="${r}" fill="#14182a"/><circle cx="${x - r*.3}" cy="${y - r*.35}" r="${r * .32}" fill="#fff"/><circle cx="${x + r*.35}" cy="${y + r*.35}" r="${r * .14}" fill="#fff" opacity=".7"/>`;
-const EYES = (x1, x2, y, r = 3.2, iris) => `<g class="eye">${EYE(x1, y, r, iris)}${EYE(x2, y, r, iris)}</g>`;
-const CHEEKS = (x1, x2, y, c = '#e79a9a') => `<ellipse cx="${x1}" cy="${y}" rx="3.6" ry="2.4" fill="${c}" opacity=".5"/><ellipse cx="${x2}" cy="${y}" rx="3.6" ry="2.4" fill="${c}" opacity=".5"/>`;
-const paint = (body, face = '') => SH + `<g filter="url(#ppaint)">${body}</g>${face}`;
+/* ---------- pets: flat storybook dragons (original designs) ---------- */
+const F = (d, c) => `<path d="${d}" fill="${c}"/>`;
+const Ln = (d, c, w = 1.6) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const Ci = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const SH = '<ellipse cx="50" cy="95" rx="27" ry="3.6" fill="#06101e" opacity=".28"/>';
+const EY = (x, y, r = 4.2, iris = '#f6f1e6') => `<g class="eye">${Ci(x, y, r, iris)}${Ci(x + r*.2, y, r*.62, '#15182a')}${Ci(x + r*.4, y - r*.3, r*.22, '#fff')}</g>`;
 const STAR4 = (x, y, s, c, d) => `<path class="twk" style="animation-delay:${d}s" d="M${x} ${y - s}l${s*.3} ${s*.7} ${s*.7} ${s*.3}-${s*.7} ${s*.3}-${s*.3} ${s*.7}-${s*.3}-${s*.7}-${s*.7}-${s*.3} ${s*.7}-${s*.3}z" fill="${c}"/>`;
 
+// Shared side-profile dragon body (faces right); o.* adds each species' features.
+function drake(c, o = {}){
+  return SH + (o.back || '') +
+    F('M52 58C44 40 30 28 12 26C18 32 18 38 22 44C16 44 12 46 10 48C24 52 36 58 46 64Z', c.wingD) +
+    F('M38 74C36 80 34 85 31 89H38C40 85 43 80 45 76Z', c.dark) + F('M60 74C60 80 61 85 60 89H67C67 84 67 79 67 73Z', c.dark) +
+    (o.tail || F('M32 64C20 64 12 72 8 80C5 86 8 92 14 89C12 86 12 82 15 78C20 72 27 72 34 72Z', c.body)) +
+    (o.tailTip || '') +
+    F('M28 68C28 59 40 56 54 57C66 58 74 62 74 68C74 75 64 79 50 79C36 79 28 76 28 68Z', c.body) +
+    F('M30 72C36 78 52 80 66 77C70 76 73 73 74 70C72 76 62 80 50 80C38 80 32 77 30 72Z', c.belly) +
+    F('M60 60C64 52 66 44 70 36L80 39C76 46 73 54 72 64Z', c.body) +
+    F('M71 63C72 55 74 47 78 40L80.5 40.5C77 47 75 55 74 64Z', c.belly) +
+    F('M66 30C70 23 80 23 86 29C90 32 94 35 94 38C94 42 90 43 86 43C82 44 76 46 70 44C65 42 63 35 66 30Z', c.body) +
+    (o.snout || '') +
+    F('M42 74C41 80 40 85 38 90H46C47 85 48 80 50 76Z', c.body) + F('M64 72C65 78 67 84 68 90H75C74 84 73 78 72 70Z', c.body) +
+    F('M37 88h10v3h-10zM67 88h9v3h-9z', c.dark) +
+    (o.mid || '') +
+    F('M56 60C52 40 42 22 24 14C28 24 27 30 30 38C22 36 16 38 12 41C26 45 38 54 46 64Z', c.wing) +
+    Ln('M54 58C49 42 40 28 28 18M50 60C42 50 30 44 15 41', c.wingD) +
+    (o.top || '') +
+    EY(o.ex || 77, o.ey || 33, o.er || 4.2, o.iris) +
+    (o.noNose ? '' : Ci(91, 36, 1.1, c.dark) + Ln('M84 41q4 1 8-1', c.dark, 1.2)) +
+    (o.face || '');
+}
+const CHEST = 'M57 58C67 58 74 62 74 68C74 74 67 78 59 78C63 72 63 64 57 58Z';
+
 const PETS = [
-  {id:'pip', name:'Pip', kind:'Frost puffin', price:60, rar:'Common', blurb:'Waddles proudly in a red scarf.', lines:['Waddle on!','Brrr-illiant!','Nice move!'],
-   svg:paint(
-     Pa('M30 72L16 84L32 83Z','#24345a','#141d36') +
-     El(50,63,24,28,'#2d3e66','#141d36') +
-     El(53,70,15,20,'#efe6d2','#b9ab8f') +
-     St('M47 66q3 2 6 0M50 74q3 2 6 0M46 81q3 2 6 0','#c9bc9f') +
-     El(53,44,15,12,'#efe6d2','#b9ab8f',0,false) + Hl(46,40,7,5) +
-     Pa('M28 56C21 68 25 82 34 85C37 74 37 64 28 56Z','#24345a','#141d36') +
-     St('M29 64q2 6 4 12','#4a6194',1.2,.8) +
-     Pa('M47 31C45 25 48 21 51 19C50 24 55 25 53 32Z','#2d3e66','#141d36',false) +
-     Pa('M30 54C40 60 62 60 72 53L72 60C62 67 40 67 30 61Z','#b8393f','#7c2328') +
-     Pa('M62 61L70 80L62 78L58 63Z','#a32f36','#7c2328') +
-     St('M64 70l4-1M65 75l4-1','#e9c46a',1.4,.9) +
-     El(42,92,7,3,'#e8823a','#a5531f',0,false) + El(58,92,7,3,'#e8823a','#a5531f',0,false),
-     EYES(48,58,42,3) + Pa('M53 46L66 49L53 53Z','#e8823a','#a5531f',false) + St('M57 47.3v4.6','#f2c14e',1.4,1) + CHEEKS(43,62,49))},
+  {id:'pip', name:'Pip', kind:'Puffin drake', price:60, rar:'Common', blurb:'Waddles proudly in a red scarf.', lines:['Waddle on!','Brrr-illiant!','Nice move!'],
+   svg:drake({body:'#2b3550', belly:'#f1ead8', dark:'#1d2438', wing:'#3d4a70', wingD:'#232c45'}, {
+     noNose:true,
+     snout: F('M70 28C74 25 81 26 85 30C85 36 83 41 79 43C73 44 67 40 68 34Z','#f1ead8') +
+            F('M85 29C90 31 95 35 95 38.5C95 42 90 43 85 43C83 38 83 33 85 29Z','#e8823a') + Ln('M89 31v11','#f2c14e',1.6),
+     mid: F(CHEST,'#f1ead8') +
+          F('M64 48C70 52 77 52 80 48L80 54C75 58 68 58 63 54Z','#c0392b') + F('M65 54L61 66L67 65L70 55Z','#a32f36'),
+     top: F('M68 27C66 21 68 16 72 14C71 19 74 21 73 26Z','#2b3550'),
+     face: '<ellipse cx="80" cy="40" rx="2.6" ry="1.6" fill="#ef9a9a" opacity=".6"/>'})},
 
-  {id:'mochi', name:'Mochi', kind:'Snow hare', price:90, rar:'Common', blurb:'Soft as fresh powder, hops when you score.', lines:['Hop hop!','So fluffy, so smart!','Yay!'],
-   svg:paint(
-     El(41,26,6.5,19,'#ece4d3','#a8987a',-14) + El(41,28,3,12,'#e3a5a0',0,-14,false) +
-     El(59,24,6.5,19,'#ece4d3','#a8987a',14) + El(59,26,3,12,'#e3a5a0',0,14,false) +
-     Pa('M63 13c4-5 11-4 13 0-4 1-7 3-13 0z','#3e7a4a','#24502f',false) + Pa('M63 13c-1-6 3-10 7-10-1 4-2 7-7 10z','#4f8f57','#24502f',false) +
-     '<circle cx="63" cy="13.5" r="2.4" fill="#b8393f"/><circle cx="60" cy="11" r="2" fill="#a32f36"/>' +
-     El(76,80,7,7,'#fbf8f1','#a8987a') +
-     El(50,74,26,19,'#f2ecdf','#a8987a') + St('M36 72q3-2 6 0M58 66q3-2 6 0M48 83q3-2 6 0','#c9bb9f') + Hl(42,66,9,6) +
-     El(50,50,18,17,'#f6f1e6','#a8987a') + Hl(44,44,7,5) +
-     El(40,92,8,4,'#e4dccb','#a8987a',0,false) + El(60,92,8,4,'#e4dccb','#a8987a',0,false),
-     EYES(43,57,49,3) + Pa('M48 55h4l-2 2.6z','#d98a8a',0,false) + St('M50 57.6v2M50 59.6q-3 2-5 0M50 59.6q3 2 5 0','#a5776e',1.1,.9) + CHEEKS(38,62,57))},
+  {id:'mochi', name:'Mochi', kind:'Snow hare drake', price:90, rar:'Common', blurb:'Soft as fresh powder, hops when you score.', lines:['Hop hop!','So fluffy, so smart!','Yay!'],
+   svg:drake({body:'#f2ede3', belly:'#ffffff', dark:'#d3c9b6', wing:'#e6dfd1', wingD:'#c4baa6'}, {
+     noNose:true,
+     tailTip: Ci(11, 88, 6, '#ffffff'),
+     top: F('M76 26C76 16 78 8 82 3C84 10 83 18 80 27Z','#e3dbcb') +
+          F('M70 28C64 18 60 8 61 1C68 6 73 16 75 27Z','#f2ede3') + F('M69 25C65 17 63 10 63 5C67 10 70 17 72 24Z','#eab3b0') +
+          F('M62 6c4-5 10-4 12 0-4 1-7 3-12 0z','#3e8f55') + Ci(63, 6.5, 2.2, '#c0392b'),
+     face: Ci(93, 37, 1.8, '#e59a9a') + Ln('M85 41q4 1.5 8-1','#c4a49a',1.2) + '<ellipse cx="81" cy="40" rx="2.6" ry="1.6" fill="#ef9a9a" opacity=".6"/>'})},
 
-  {id:'frost', name:'Frost', kind:'Snow sprite', price:120, rar:'Common', blurb:'A snowman who never melts under pressure.', lines:['Cool as ice!','Snow way, nice!','Keep it frosty!'],
-   svg:paint(
-     St('M31 68L15 55M69 68L85 55M18 57l-5-6M18 57l-6 1M82 57l5-6M82 57l6 1','#6b4a32',2.6,1) +
-     El(50,74,21,20,'#eef2f6','#9aa9bd') + Hl(42,66,8,7) +
-     El(50,45,15,14,'#f4f7fa','#9aa9bd') + Hl(44,40,6,5) +
-     Pa('M35 40C35 23 65 23 65 40Z','#2f6f73','#1d4a4d') + St('M40 32h20M38 36h24','#5aa3a3',1.6,.8) +
-     '<rect x="33" y="37" width="34" height="6" rx="3" fill="#efe6d2" stroke="#b9ab8f" stroke-width="1.2"/>' + El(50,22,5,5,'#efe6d2','#b9ab8f',0,false) +
-     Pa('M35 56C43 60 57 60 65 56L65 62C57 66 43 66 35 62Z','#c8643a','#8a3f20') + Pa('M57 61L62 76L55 75L53 63Z','#b3552f','#8a3f20') +
-     St('M56.5 67l4-1M57.5 71l4-1','#efe6d2',1.3,.9) +
-     '<circle cx="50" cy="71" r="2.2" fill="#2a2f3a"/><circle cx="50" cy="80" r="2.2" fill="#2a2f3a"/>',
-     '<g class="eye"><circle cx="45" cy="43" r="2.4" fill="#1c2030"/><circle cx="55" cy="43" r="2.4" fill="#1c2030"/><circle cx="44.3" cy="42.2" r=".8" fill="#fff"/><circle cx="54.3" cy="42.2" r=".8" fill="#fff"/></g>' +
-     Pa('M50 47l12 3-12 2.6z','#e8823a','#a5531f',false) +
-     '<circle cx="44" cy="52" r="1.1" fill="#1c2030"/><circle cx="47.5" cy="53.6" r="1.1" fill="#1c2030"/><circle cx="51.5" cy="53.8" r="1.1" fill="#1c2030"/><circle cx="55" cy="52.4" r="1.1" fill="#1c2030"/>' + CHEEKS(40,60,48))},
+  {id:'frost', name:'Frost', kind:'Ice drake', price:120, rar:'Common', blurb:'Cool under pressure, never melts.', lines:['Cool as ice!','Snow way, nice!','Keep it frosty!'],
+   svg:drake({body:'#bfe0ef', belly:'#f4fbff', dark:'#8fbcd4', wing:'#a9d4e8', wingD:'#79abc6'}, {
+     tailTip: F('M9 83l-6-2 6-2zM13 89l-3 5 6-3z','#f4fbff'),
+     mid: Ci(40, 64, 1.6, '#f4fbff') + Ci(48, 61, 1.2, '#f4fbff') + Ci(36, 70, 1.1, '#f4fbff') +
+          F('M64 48C70 52 77 52 80 48L80 54C75 58 68 58 63 54Z','#c8643a') + F('M65 54L61 66L67 65L70 55Z','#b3552f'),
+     top: F('M70 26l-3-11 7 8zM77 24l1-11 4 11z','#f4fbff') + F('M84 28l5-4-1 6z','#f4fbff'),
+     iris:'#e3f6ff'})},
 
-  {id:'juniper', name:'Juniper', kind:'Moss fawn', price:150, rar:'Rare', blurb:'Grows winter berries on its antlers.', lines:['Giddy-up!','Sleigh it!','Berry good!'],
-   svg:paint(
-     St('M40 34C36 26 37 18 40 12M38 24c-4-1-7-3-9-7M60 34C64 26 63 18 60 12M62 24c4-1 7-3 9-7','#8a6a4a',3.2,1) +
-     '<circle cx="29" cy="17" r="2.3" fill="#b8393f"/><circle cx="71" cy="17" r="2.3" fill="#b8393f"/><circle cx="40" cy="12" r="1.9" fill="#c94a4f"/>' +
-     Pa('M60 12c3-4 8-4 10-1-3 1-6 3-10 1z','#5d8f4e','#355c30',false) +
-     El(31,40,9,4.5,'#d9cbb0','#a8987a',-25) + El(69,40,9,4.5,'#d9cbb0','#a8987a',25) +
-     Pa('M37 76h7v15h-7z','#c9b796','#8f7f60',false) + Pa('M57 76h7v15h-7z','#c9b796','#8f7f60',false) +
-     El(40.5,92,4.5,2.4,'#4a3a2c',0,0,false) + El(60.5,92,4.5,2.4,'#4a3a2c',0,0,false) +
-     El(50,70,23,14,'#e9dfca','#a8987a') + Hl(42,64,8,5) +
-     '<circle cx="40" cy="67" r="2" fill="#fff" opacity=".8"/><circle cx="47" cy="63" r="1.6" fill="#fff" opacity=".8"/><circle cx="58" cy="66" r="2" fill="#fff" opacity=".8"/><circle cx="64" cy="71" r="1.5" fill="#fff" opacity=".8"/>' +
-     El(50,45,15,14,'#efe6d2','#a8987a') + Hl(45,40,6,5) +
-     El(50,54,8,6,'#f8f3e8','#c9b796',0,false) + El(50,51,3.2,2.4,'#3a2c22',0,0,false) +
-     Pa('M35 58C42 64 58 64 65 58C64 63 58 67 50 67S36 63 35 58Z','#5d8f4e','#355c30') +
-     '<circle cx="42" cy="62" r="1.6" fill="#e7a9c0"/><circle cx="58" cy="62" r="1.6" fill="#f2c14e"/><circle cx="46" cy="64.5" r="1.3" fill="#fff"/>' +
-     El(50,67,3.6,3.6,'#e0b04a','#a57a24',0,false),
-     EYES(43,57,43,3.2) + St('M47 57q3 2 6 0','#8f7f60',1.1,.9) + CHEEKS(37,63,50))},
+  {id:'juniper', name:'Juniper', kind:'Moss stag drake', price:150, rar:'Rare', blurb:'Grows winter berries on its antlers.', lines:['Giddy-up!','Sleigh it!','Berry good!'],
+   svg:drake({body:'#7f9f5a', belly:'#efe6d2', dark:'#5c7a40', wing:'#9aba70', wingD:'#5c7a40'}, {
+     tailTip: F('M10 88c-5 1-8-2-8-6 4 0 7 2 8 6z','#9aba70'),
+     mid: Ci(38, 64, 1.8, '#efe6d2') + Ci(46, 61, 1.4, '#efe6d2') + Ci(54, 64, 1.7, '#efe6d2') + Ci(43, 70, 1.3, '#efe6d2'),
+     top: Ln('M72 27C70 19 70 12 72 6M71 17c-3-2-5-5-6-9M79 25C80 17 83 12 87 9M81 17c3-1 5-3 7-6','#8a6a4a',2.6) +
+          Ci(65, 8, 2, '#c0392b') + Ci(72, 6, 1.8, '#d4473f') + Ci(88, 11, 2, '#c0392b') + F('M86 9c3-4 8-4 10-1-3 1-6 3-10 1z','#9aba70') +
+          F('M80 30l8-4-4 7z','#5c7a40')})},
 
-  {id:'flurry', name:'Flurry', kind:'Arctic fox', price:200, rar:'Rare', blurb:'Swishes a giant fluffy tail for every combo.', lines:['Fox-tastic!','Swish swish!','Clever!'],
-   svg:paint(
-     Pa('M66 84C88 82 96 60 86 42C84 56 76 66 62 70Z','#e6ebf2','#8f9db5') + St('M86 47c-2 8-6 14-12 18','#b3bfd4',2.2,.8) +
-     El(38,91,6,3.6,'#dfe5ee','#8f9db5',0,false) + El(58,91,6,3.6,'#dfe5ee','#8f9db5',0,false) +
-     El(48,74,22,16,'#eef1f6','#8f9db5') + St('M34 66c6-4 18-5 26-1','#b3bfd4',2,.7) + Hl(40,68,8,5) +
-     Pa('M30 47L34 21L46 35H54L66 21L70 47C70 60 60 66 50 66C40 66 30 60 30 47Z','#f3f5f9','#8f9db5') +
-     Pa('M36 27L42 34L35 37Z','#8fa0bf',0,false) + Pa('M64 27L58 34L65 37Z','#8fa0bf',0,false) +
-     Pa('M32 52C38 54 42 60 50 60C58 60 62 54 68 52C66 61 59 66 50 66C41 66 34 61 32 52Z','#e1e7f0',0,false) + Hl(43,42,7,5),
-     EYES(42,58,46,3.3,'#7fb8c9') + El(50,55,3.2,2.4,'#2b3346',0,0,false) + St('M50 57.4v2M50 59.4q-3 2-5 0M50 59.4q3 2 5 0','#6b7790',1.1,.9) + CHEEKS(36,64,53))},
+  {id:'flurry', name:'Flurry', kind:'Fox drake', price:200, rar:'Rare', blurb:'Swishes a giant fluffy tail for every combo.', lines:['Fox-tastic!','Swish swish!','Clever!'],
+   svg:drake({body:'#eef2f7', belly:'#ffffff', dark:'#b9c4d8', wing:'#dde4ee', wingD:'#a6b3c9'}, {
+     noNose:true,
+     tail: F('M32 64C18 58 5 64 2 77C0 88 10 93 18 86C24 80 28 75 34 72Z','#eef2f7'),
+     tailTip: F('M2 77C0 88 10 93 18 86C10 88 4 84 5 75Z','#8fa0bf'),
+     top: F('M70 28L67 13L77 25Z','#eef2f7') + F('M71 25L69 17L75 24Z','#8fa0bf') + F('M78 26L82 12L84 27Z','#dde4ee'),
+     iris:'#a8dcec',
+     face: Ci(93, 37, 2, '#2b3346') + Ln('M85 41q4 1.5 8-1','#8f9db5',1.2)})},
 
-  {id:'biscuit', name:'Biscuit', kind:'Polar cub', price:280, rar:'Epic', blurb:'Cosy in a knitted hat, gives big cheers.', lines:['Bear-y good!','Hugs!','You rock!'],
-   svg:paint(
-     El(33,35,7,7,'#efe8da','#a8987a') + El(33,35,3.5,3.5,'#d9c6b0',0,0,false) +
-     El(67,35,7,7,'#efe8da','#a8987a') + El(67,35,3.5,3.5,'#d9c6b0',0,0,false) +
-     El(50,75,27,19,'#f2ecdf','#a8987a') + Hl(41,68,10,6) + St('M34 76q3-2 6 0M60 70q3-2 6 0','#cdbfa3') +
-     El(36,91,9,5,'#e8e0cf','#a8987a',0,false) + El(64,91,9,5,'#e8e0cf','#a8987a',0,false) +
-     El(50,50,20,19,'#f8f3e8','#a8987a') + Hl(43,44,8,6) +
-     El(50,58,9,7,'#ebe1cd','#c9b796',0,false) +
-     Pa('M31 41C32 25 68 25 69 41Z','#b8393f','#7c2328') + St('M37 33h26M35 37h30','#d65a5f',1.4,.8) +
-     '<rect x="29" y="38" width="42" height="7" rx="3.5" fill="#efe6d2" stroke="#b9ab8f" stroke-width="1.2"/>' + El(50,24,5.5,5.5,'#efe6d2','#b9ab8f',0,false),
-     EYES(43,57,50,3.1) + El(50,56,4,3,'#2a2a30',0,0,false) + St('M50 59v2M50 61q-3 2-5 0M50 61q3 2 5 0','#8f7f60',1.1,.9) + CHEEKS(37,63,57))},
+  {id:'biscuit', name:'Biscuit', kind:'Bear drake', price:280, rar:'Epic', blurb:'Cosy in a knitted hat, gives big cheers.', lines:['Bear-y good!','Hugs!','You rock!'],
+   svg:drake({body:'#f3eee3', belly:'#ffffff', dark:'#d3c9b6', wing:'#e6dfd1', wingD:'#c4baa6'}, {
+     noNose:true,
+     top: F('M65 29C65 16 85 13 87 27Z','#c0392b') + Ln('M68 22h16M66.5 26h19','#d9585a',1.4) +
+          '<rect x="63" y="25.5" width="26" height="5.5" rx="2.7" fill="#f1ead8"/>' + Ci(76, 13, 4, '#f1ead8'),
+     ey:36,
+     face: Ci(93, 37.5, 2.3, '#2a2a30') + Ln('M85 41.5q4 1.5 8-1','#a8987a',1.2) + '<ellipse cx="81" cy="42" rx="2.6" ry="1.6" fill="#ef9a9a" opacity=".6"/>'})},
 
-  {id:'ginger', name:'Ginger', kind:'Gingerbread pup', price:380, rar:'Epic', blurb:'Freshly baked, iced with love.', lines:['Sweet!','Crumbs, you are good!','Woof!'],
-   svg:paint(
-     El(31,44,7,13,'#9a5a2c','#6a3a1a',20) + El(69,44,7,13,'#9a5a2c','#6a3a1a',-20) +
-     St('M71 72c8-2 10-8 9-13','#b8723f',5,1) +
-     Pa('M34 80h10v12h-10z','#b8723f','#7a4423',false) + Pa('M56 80h10v12h-10z','#b8723f','#7a4423',false) +
-     El(50,73,22,15,'#c27c45','#7a4423') + Hl(42,68,8,5) +
-     El(50,48,18,17,'#c98650','#7a4423') + Hl(44,42,7,5) +
-     St('M33 64c4 3 6-3 9 0s6-3 8 0 6-3 8 0 6-3 9 0','#f8f3e8',2.2,1) +
-     '<circle cx="50" cy="74" r="2.8" fill="#b8393f"/><circle cx="50" cy="82" r="2.8" fill="#3e7a4a"/>' + St('M36 89h4M60 89h4','#f8f3e8',1.8,1),
-     '<g class="eye"><circle cx="43" cy="45" r="3.6" fill="#f8f3e8"/><circle cx="57" cy="45" r="3.6" fill="#f8f3e8"/><circle cx="43.5" cy="45.5" r="1.9" fill="#3a2010"/><circle cx="57.5" cy="45.5" r="1.9" fill="#3a2010"/></g>' +
-     El(50,52,3.4,2.6,'#4a2a14',0,0,false) + St('M44 57c3 3 9 3 12 0','#f8f3e8',2,1) + CHEEKS(37,63,53))},
+  {id:'ginger', name:'Ginger', kind:'Gingerbread drake', price:380, rar:'Epic', blurb:'Freshly baked, iced with love.', lines:['Sweet!','Crumbs, you are good!','Rawr!'],
+   svg:drake({body:'#c27c45', belly:'#e8b07a', dark:'#9a5a2c', wing:'#d38e55', wingD:'#9a5a2c'}, {
+     mid: Ln('M32 68l3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3','#fbf6ec',1.8) + Ci(60, 70, 2.6, '#c0392b') + Ci(66, 67, 2.6, '#3e8f55'),
+     top: Ln('M25 17c3 6 4 12 7 18M14 41c9 1 17 6 25 13','#fbf6ec',1.6) + F('M70 27l-1-7 5 5zM77 25l1-7 3 7z','#e8b07a'),
+     iris:'#fbf6ec',
+     face: Ln('M82 40c2 1.5 4 1.5 6 0','#fbf6ec',1.5)})},
 
-  {id:'hoot', name:'Hoot', kind:'Horned owl', price:500, rar:'Legendary', blurb:'Stays up late for the New Year countdown.', lines:['Hoo-ray!','Happy New Year!','Owl-standing!'],
-   svg:paint(
-     Pa('M28 42L29 24L42 35Z','#2b3f63','#16223a') + Pa('M72 42L71 24L58 35Z','#2b3f63','#16223a') +
-     El(26,66,7,17,'#2b3f63','#16223a',12) + El(74,66,7,17,'#2b3f63','#16223a',-12) +
-     St('M25 58q1 8 3 15M75 58q-1 8-3 15','#4a6194',1.2,.8) +
-     El(50,63,26,29,'#3b5280','#16223a') + Hl(40,50,9,8) +
-     El(50,73,15,16,'#d9cbb0','#9e8f72',0,false) + St('M43 67l3.5 3 3.5-3 3.5 3 3.5-3M43 75l3.5 3 3.5-3 3.5 3 3.5-3','#a8987a',1.4,.9) +
-     El(41,50,10,10,'#e9dfca','#9e8f72',0,false) + El(59,50,10,10,'#e9dfca','#9e8f72',0,false) +
-     Pa('M50 6L39 34H61Z','#7a5bb5','#4a3478') + St('M45 20h10M43 27h14','#e0b04a',2.4,1) + El(50,6,4,4,'#e0b04a','#a57a24',0,false) +
-     St('M42 92l-3 3M45 92v4M55 92v4M58 92l3 3','#e0a040',2.2,1),
-     EYES(41,59,50,5.4,'#e0b04a') + Pa('M47 56h6l-3 5z','#e0a040','#9a6a1c',false))},
+  {id:'hoot', name:'Hoot', kind:'Owl drake', price:500, rar:'Legendary', blurb:'Stays up late for the New Year countdown.', lines:['Hoo-ray!','Happy New Year!','Owl-standing!'],
+   svg:drake({body:'#3b4f7a', belly:'#d9cbb0', dark:'#2b3a5c', wing:'#4d6699', wingD:'#2b3a5c'}, {
+     noNose:true,
+     snout: Ci(78, 34, 8.5, '#e9dfca') + F('M87 32L96 37L87 41Z','#e0a040'),
+     mid: F(CHEST,'#d9cbb0') + Ln('M64 62l2 2 2-2M65 68l2 2 2-2M63 73l2 2 2-2','#a8987a',1.3),
+     top: F('M68 27L63 14L74 23Z','#2b3a5c') + F('M82 24L86 12L88 26Z','#2b3a5c') +
+          F('M70 22L77 1L84 21Z','#7a5bb5') + Ln('M73 14h8M71.5 18h11','#e0b04a',2) + Ci(77, 1.5, 3, '#e0b04a'),
+     ex:78, ey:34, er:5.6, iris:'#e0b04a'})},
 
-  {id:'sparkler', name:'Sparkler', kind:'Frost wyrmling', price:800, rar:'Legendary', blurb:'A baby dragon that lights up the board.', lines:['Rawr-some!','Sparkly!','2027, here we come!'],
-   svg:paint(
-     Pa('M38 56C24 40 14 42 8 33C12 50 18 61 34 67Z','#7fb8c9','#3f6f80') + St('M34 60L15 41M33 64L12 48','#3f6f80',1,.6) +
-     Pa('M62 56C76 40 86 42 92 33C88 50 82 61 66 67Z','#6aa5b8','#3f6f80') + St('M66 60L85 41','#3f6f80',1,.6) +
-     Pa('M64 84C84 88 94 76 88 64C86 72 78 77 68 75Z','#2f8f8a','#1d5c5a') + Pa('M88 64L93 55L84 60Z','#e0b04a','#a57a24',false) +
-     Pa('M38 80h8v12h-8z','#2f8f8a','#1d5c5a',false) + Pa('M55 80h8v12h-8z','#2f8f8a','#1d5c5a',false) +
-     El(50,72,20,17,'#38a39a','#1d5c5a') + Hl(42,66,7,5) +
-     El(50,76,11,12,'#efe6d2','#b9ab8f',0,false) + St('M41 72h18M40 77h20M41 82h18','#c9bc9f',1.1,.9) +
-     Pa('M42 64C40 52 42 42 48 34L58 36C60 46 60 54 58 64Z','#38a39a','#1d5c5a') +
-     Pa('M44 41l-5-2 4 5zM42 49l-5-1 4 5zM41 57l-5 0 4 4z','#e0b04a','#a57a24',false) +
-     Pa('M46 24C42 18 42 13 45 9C45 15 48 18 50 22Z','#e0b04a','#a57a24',false) + Pa('M56 23C58 17 62 14 66 13C63 17 61 20 60 25Z','#e0b04a','#a57a24',false) +
-     El(53,30,14,11,'#40b3a8','#1d5c5a') + El(63,34,8,6,'#48bdb1','#1d5c5a',0,false) + Hl(48,26,6,4) +
-     '<circle cx="68" cy="32" r="1" fill="#1d5c5a"/>' + El(68,73,4,3,'#38a39a','#1d5c5a',0,false),
-     EYES(49,58,29,3.6,'#e0b04a') + St('M59 38q4 2 8-1','#1d5c5a',1.3,.9) + CHEEKS(45,62,35) +
-     St('M70 74L84 54','#9aa3b5',2.2,1) +
-     '<g class="spark"><path d="M84 46v-6M84 62v6M76 54h-6M92 54h6M78 48l-4-4M90 60l4 4M78 60l-4 4M90 48l4-4" stroke="#ffd76a" stroke-width="2" stroke-linecap="round"/><circle cx="84" cy="54" r="3" fill="#fff4b8"/></g>')},
+  {id:'sparkler', name:'Sparkler', kind:'Star wyrm', price:800, rar:'Legendary', blurb:'A golden-winged dragon that lights up the board.', lines:['Rawr-some!','Sparkly!','2027, here we come!'],
+   svg:drake({body:'#2fa39a', belly:'#f1ead8', dark:'#1f7a73', wing:'#e8b84e', wingD:'#b88a2a'}, {
+     tailTip: F('M12 89c-4 3-9 2-10-1 4-2 7-1 10 1zM13 89c-1 4 1 8 4 8 1-3 0-6-4-8z','#e8b84e'),
+     mid: Ci(40, 63, 1.4, '#9ff0e6') + Ci(48, 60, 1.1, '#9ff0e6') + Ci(36, 70, 1, '#9ff0e6'),
+     top: Ln('M70 27C65 19 69 11 76 13C72 15 72 20 76 21M78 25C79 17 85 13 90 16C86 17 85 21 88 23','#e8b84e',2.2) +
+          Ln('M73 74L88 52','#9aa3b5',2) +
+          '<g class="spark"><path d="M88 44v-5M88 60v5M80 52h-5M96 52h5M82 46l-3-3M94 58l3 3M82 58l-3 3M94 46l3-3" stroke="#ffd76a" stroke-width="2" stroke-linecap="round"/><circle cx="88" cy="52" r="2.8" fill="#fff4b8"/></g>',
+     iris:'#f6e7b0'})},
 
-  {id:'miles', name:'Miles', kind:'Mythic legend', price:25000, rar:'Mythic', blurb:'The one and only. Ultra rare, sudoku royalty.', lines:['Miles is here!','Big brain move!','That’s the Miles way!','Legendary!','Easy for Miles!'],
-   svg:paint(
-     El(41,92,7,4,'#3a2c22','#1f1712',0,false) + El(59,92,7,4,'#3a2c22','#1f1712',0,false) +
-     Pa('M38 78h8v13h-8zM54 78h8v13h-8z','#2b3f63','#16223a',false) +
-     El(30,72,5,9,'#2f6f73','#1d4a4d',18) +
-     Pa('M32 82C32 66 38 58 50 58C62 58 68 66 68 82Z','#2f6f73','#1d4a4d') + Hl(42,66,6,6) +
-     Pa('M31 80C40 85 60 85 69 80L69 85C60 90 40 90 31 85Z','#efe6d2','#b9ab8f',false) +
-     St('M50 63v17','#1d4a4d',1.2,.8) +
-     '<rect x="52" y="67" width="4" height="1.8" rx=".9" fill="#e0b04a"/><rect x="52" y="73" width="4" height="1.8" rx=".9" fill="#e0b04a"/>' +
-     El(70,66,5,9,'#2f6f73','#1d4a4d',-35) +
-     El(28,80,4.5,4,'#c8643a','#8a3f20',0,false) +
-     Pa('M36 58C42 62 58 62 64 58L64 64C58 68 42 68 36 64Z','#e0b04a','#a57a24') +
-     Pa('M40 64L36 78L42 78L45 65Z','#d9a23e','#a57a24') + St('M38 70h5M37 74h5','#b8393f',1.4,.9) +
-     El(33,42,3,4,'#e9bb95','#b88a68',0,false) + El(67,42,3,4,'#e9bb95','#b88a68',0,false) +
-     El(50,41,17,16,'#f1c9a5','#b88a68') + Hl(44,37,6,5) +
-     Pa('M34 35C36 37 38 42 42 40C44 43 48 43 50 40C53 43 57 42 59 40C62 42 65 39 66 35Z','#5a3a28','#3a2418',false) +
-     Pa('M33 33C33 14 67 14 67 33Z','#c8643a','#8a3f20') + St('M38 24h24M36 28h28','#e08a5a',1.4,.8) +
-     '<rect x="31" y="30" width="38" height="6.5" rx="3.2" fill="#efe6d2" stroke="#b9ab8f" stroke-width="1.2"/>' + El(50,13,5,5,'#efe6d2','#b9ab8f',0,false) +
-     Pa('M55 22l2-5 2.5 3.5 2.5-3.5 2 5-1 2.5h-7z','#ffd76a','#a57a24',false),
-     EYES(44,56,46,3) + St('M46 52q4 3 8 0','#8a4a3a',1.5,1) + CHEEKS(39,61,51) +
-     El(76,58,4.5,4,'#c8643a','#8a3f20',0,false) +
-     '<g transform="rotate(-10 79 50)"><rect x="73" y="42" width="12" height="12" rx="2.5" fill="#f2d27a" stroke="#a57a24" stroke-width="1.2"/><text x="79" y="51.5" font-size="9.5" font-weight="900" text-anchor="middle" fill="#7a5a14" font-family="Nunito,sans-serif">9</text></g>' +
-     STAR4(16,30,5,'#ffd76a',0) + STAR4(86,26,4,'#ff8fd8',.5) + STAR4(14,60,3.5,'#9ff0ff',1) + STAR4(88,78,3.5,'#ffd76a',.8))},
+  {id:'miles', name:'Miles', kind:'Mythic legend', price:25000, rar:'Mythic', blurb:'Sharp blue suit, sudoku royalty. Ultra rare.', lines:['Miles is here!','Big brain move!','That’s the Miles way!','Legendary!','Easy for Miles!'],
+   svg: SH +
+     '<ellipse cx="42" cy="92" rx="7" ry="3.4" fill="#141418"/><ellipse cx="59" cy="92" rx="7" ry="3.4" fill="#141418"/>' +
+     F('M39 76h9v15h-9zM52 76h9v15h-9z','#2a4f9e') + F('M39 76h4v15h-4z','#234387') +
+     '<ellipse cx="31" cy="70" rx="5" ry="10" fill="#2f5fb8" transform="rotate(15 31 70)"/>' +
+     F('M32 82C32 66 38 58 50 58C62 58 68 66 68 82Z','#2f5fb8') +
+     F('M32 82C32 74 34 68 38 64C38 72 40 78 42 83Z','#244c97') +
+     F('M44 59L50 72L56 59Z','#f6f6f2') +
+     F('M48.6 61h2.8l.9 3-1.1 8.6-1.2 1.6-1.2-1.6-1.1-8.6z','#14213d') +
+     F('M44 59L50 72L41 67Z','#244c97') + F('M56 59L50 72L59 67Z','#244c97') +
+     Ci(50, 76, 1.2, '#14213d') + Ci(50, 80, 1.2, '#14213d') +
+     F('M58.5 66.5h5l-.8 2h-3.6z','#e0b04a') +
+     '<ellipse cx="70" cy="66" rx="5" ry="10" fill="#2f5fb8" transform="rotate(-35 70 66)"/>' +
+     '<ellipse cx="29" cy="79" rx="4" ry="3.6" fill="#f1c9a5"/><ellipse cx="76" cy="58" rx="4" ry="3.6" fill="#f1c9a5"/>' +
+     F('M46 52h8v7h-8z','#e3b691') +
+     Ci(33.5, 43, 3.2, '#e9bb95') + Ci(66.5, 43, 3.2, '#e9bb95') +
+     Ci(50, 41, 17, '#f1c9a5') +
+     F('M33 41C30 27 39 20 50 20C62 20 71 27 67 41C65 35 60 32 54 33C48 30 41 33 37 36C35 37 34 39 33 41Z','#17171c') +
+     F('M42 24.5C46 22.5 52 22.3 57 23.5C52 24.5 46 25.5 42 27.5Z','#3a3a48') +
+     F('M43 15l2-5 3 3.5 2-4.5 2 4.5 3-3.5 2 5-1 2.6h-12z','#ffd76a') +
+     '<g class="eye">' + Ci(44, 45, 2.9, '#15182a') + Ci(56, 45, 2.9, '#15182a') + Ci(43.1, 44, .9, '#fff') + Ci(55.1, 44, .9, '#fff') + '</g>' +
+     Ln('M46 51q4 3 8 0','#8a4a3a',1.5) +
+     '<ellipse cx="39" cy="50" rx="3.4" ry="2.2" fill="#ef9a9a" opacity=".55"/><ellipse cx="61" cy="50" rx="3.4" ry="2.2" fill="#ef9a9a" opacity=".55"/>' +
+     '<g transform="rotate(-10 79 50)"><rect x="73" y="42" width="12" height="12" rx="2.5" fill="#f2d27a"/><text x="79" y="51.5" font-size="9.5" font-weight="900" text-anchor="middle" fill="#7a5a14" font-family="Nunito,sans-serif">9</text></g>' +
+     STAR4(16, 30, 5, '#ffd76a', 0) + STAR4(86, 26, 4, '#ff8fd8', .5) + STAR4(14, 60, 3.5, '#9ff0ff', 1) + STAR4(88, 80, 3.5, '#ffd76a', .8)},
 ];
 const PM = Object.fromEntries(PETS.map(p => [p.id, p]));
 const RAR = {Common:'#9fd8ff', Rare:'#5df0a8', Epic:'#c58bff', Legendary:'#ffcf5a', Mythic:'#ff8fd8'};
